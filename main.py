@@ -241,8 +241,9 @@ class Rider:
                 if tgt <= 0:
                     orders.append({"side": "sell", "symbol": s, "qty": pos[s].qty,
                                    "max_slippage_bps": SLIP_EXIT})
-                elif cv - tgt > band * eq and regime != "up":
-                    # In an up regime overweight winners are left to drift.
+                elif cv - tgt > band * eq and (regime != "up" or cv > 1.8 * tgt):
+                    # In an up regime overweight winners are left to drift,
+                    # unless drift has carried one past 1.8x its target.
                     q = int(pos[s].qty * (cv - tgt) / cv)
                     if q > 0 and (state.value(s, q) >= min_notional or q == pos[s].qty):
                         orders.append({"side": "sell", "symbol": s, "qty": q,
